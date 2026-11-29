@@ -181,7 +181,7 @@ The first button, *Sephral’s Modules*, and the module settings:
 
 ## Self test
 
-The settings button *Run self test* (GM) checks after a Foundry update that everything the module relies on is there: the window classes, the template, the chat styles, the sidebar tabs, the scene controls, the chat controls, the macro bar and the players list, the pings and the ruler of the map, and that user data can be written. It also tests the logic that recognizes the steps and the chapters and checks that every step and chapter has its texts. The module was verified with Foundry 14.370. When Foundry is newer, the GM gets a hint once.
+The settings button *Run self test* (GM) checks after a Foundry update that everything the module relies on is there: the window classes, the template, the chat styles, the sidebar tabs, the scene controls, the chat controls, the macro bar and the players list, the pings and the ruler of the map, and that user data can be written. It also tests the logic that recognizes the steps and the chapters and checks that every step and chapter has its texts. The module was verified with Foundry 14.371. When Foundry is newer, the GM gets a hint once.
 
 ## Debug file
 
