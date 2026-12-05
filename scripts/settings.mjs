@@ -19,7 +19,7 @@ export const SETTINGS = {
   offer: {type: String, default: "auto", choices: {
     auto: "SFT.SETTINGS.offer.auto", gm: "SFT.SETTINGS.offer.gm", off: "SFT.SETTINGS.offer.off"}},
   helpButton: {type: Boolean, default: true, scope: "client", onChange: "helpButton"},
-  tips: {type: Boolean, default: true, scope: "client"}
+  fightTips: {type: Boolean, default: true, scope: "client"}
 };
 
 /** The functions the menus call, set by registerSettings. */
@@ -52,6 +52,7 @@ export function registerSettings(handlers) {
     onChange: value => handlers.chapters?.(value)});
   game.settings.register(MODULE_ID, "baselined", {scope: "world", config: false, type: Boolean, default: false});
   game.settings.register(MODULE_ID, "cardPlace", {scope: "client", config: false, type: Object, default: {}});
+  game.settings.register(MODULE_ID, "tipsMoved", {scope: "client", config: false, type: Boolean, default: false});
   game.settings.register(MODULE_ID, "acknowledgedVersions", {scope: "client", config: false, type: String, default: ""});
 
   // The module's own menus first, then the self test (the debug file comes after, registered by registerDebug)

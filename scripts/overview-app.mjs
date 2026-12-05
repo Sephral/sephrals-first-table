@@ -8,6 +8,7 @@ import {inviteUser, progressOf, resetUser, saveProgress} from "./progress.mjs";
 import {CHAPTERS, CHAPTER_IDS, STATUS, STEP_DEFS, experiencedProgress, chaptersSetting, offeredChapters, offeredSteps,
   permissiveContext, playerSummary, stepsSetting} from "./tour-logic.mjs";
 import {help as openGuide} from "./tour.mjs";
+import {renderTip, tipUsed} from "./tips.mjs";
 import {countFeature} from "./usage.mjs";
 import {trace} from "./trace.mjs";
 
@@ -141,6 +142,7 @@ export class OverviewApp extends HandlebarsApplicationMixin(ApplicationV2) {
   _onRender(context, options) {
     super._onRender(context, options);
     this.element.dataset.sftTheme = setting("theme");
+    renderTip(this.element.querySelector(".window-content"), MODULE_ID, {app: this});
     for ( const box of this.element.querySelectorAll("input[data-step]") ) {
       box.addEventListener("change", () => this.#saveSteps());
     }
@@ -163,6 +165,7 @@ export class OverviewApp extends HandlebarsApplicationMixin(ApplicationV2) {
       .map(box => box.dataset.step);
     await game.settings.set(MODULE_ID, "steps", stepsSetting(offered));
     countFeature(MODULE_ID, "stepsChanged");
+    tipUsed(MODULE_ID, "stepsChanged");
     trace.add("stepsChanged", {offered});
   }
 
@@ -173,6 +176,7 @@ export class OverviewApp extends HandlebarsApplicationMixin(ApplicationV2) {
       .map(box => box.dataset.chapter);
     await game.settings.set(MODULE_ID, "chapters", chaptersSetting(offered));
     countFeature(MODULE_ID, "chaptersChanged");
+    tipUsed(MODULE_ID, "stepsChanged");
     trace.add("chaptersChanged", {offered});
   }
 
@@ -187,6 +191,7 @@ export class OverviewApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const chapter = offeredChapters(setting("chapters"))[0] ?? CHAPTER_IDS[0];
     await inviteUser(user, chapter);
     countFeature(MODULE_ID, "startedForPlayer");
+    tipUsed(MODULE_ID, "startedForPlayer");
     trace.add("invited", {chapter});
     ui.notifications.info(t("SFT.Overview.invited", {name: user.name}));
     this.render();
@@ -198,6 +203,7 @@ export class OverviewApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if ( !user || !CHAPTER_IDS.includes(chapter) ) return;
     await inviteUser(user, chapter);
     countFeature(MODULE_ID, "chapterOffered");
+    tipUsed(MODULE_ID, "chapterOffered");
     trace.add("chapterOffered", {chapter});
     ui.notifications.info(t("SFT.Overview.invitedChapter", {name: user.name, chapter: t(`SFT.CHAPTERS.${chapter}.title`)}));
     this.render();
@@ -207,7 +213,10 @@ export class OverviewApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const user = OverviewApp.#userOf(target);
     if ( !user ) return;
     if ( progressOf(user).status === STATUS.EXPERIENCED ) await resetUser(user);
-    else await saveProgress(experiencedProgress(progressOf(user), Date.now()), user);
+    else {
+      await saveProgress(experiencedProgress(progressOf(user), Date.now()), user);
+      tipUsed(MODULE_ID, "markedExperienced");
+    }
     this.render();
   }
 
@@ -229,12 +238,14 @@ export class OverviewApp extends HandlebarsApplicationMixin(ApplicationV2) {
     for ( const user of game.users.filter(u => !u.isGM) ) {
       if ( !progressOf(user).status ) await saveProgress(experiencedProgress(progressOf(user), Date.now()), user);
     }
+    tipUsed(MODULE_ID, "markedExperienced");
     this.render();
   }
 
   static #onPreview() {
     this.close();
     countFeature(MODULE_ID, "previewStarted");
+    tipUsed(MODULE_ID, "previewStarted");
     openGuide();
   }
 }

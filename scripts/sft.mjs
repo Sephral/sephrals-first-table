@@ -11,6 +11,7 @@ import {changeLanguage, registerSettings} from "./settings.mjs";
 import {connect, currentChapter, currentStepId, help, isRunning, offered, offeredChapterIds, redraw, start, startTour,
   stop} from "./tour.mjs";
 import {CHAPTER_IDS, STEP_IDS, experiencedProgress, isEstablished, progressDelta} from "./tour-logic.mjs";
+import {registerTips} from "./tips.mjs";
 import {countFeature, registerUsage} from "./usage.mjs";
 
 /** The name of the help tool in the scene controls. */
@@ -21,6 +22,13 @@ const seen = new Map();
 
 Hooks.once("init", () => {
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  registerTips(MODULE_ID, [
+    {key: "startedForPlayer", text: "SFT.Tips.start", highlight: "[data-action='invite']"},
+    {key: "markedExperienced", text: "SFT.Tips.experienced", highlight: "[data-action='experienced']"},
+    {key: "chapterOffered", text: "SFT.Tips.chapter", highlight: "[data-action='inviteChapter']"},
+    {key: "stepsChanged", text: "SFT.Tips.steps", highlight: ".sft-groups"},
+    {key: "previewStarted", text: "SFT.Tips.preview", highlight: "[data-action='preview']"}
+  ]);
   registerSettings({
     language: value => changeLanguage(value, redraw),
     redraw: () => {
@@ -46,7 +54,7 @@ Hooks.once("init", () => {
     features: ["tourStarted", "tourFinished", "tourStopped", "stepDone", "stepSkipped", "markedExperienced",
       "startedForPlayer", "stepsChanged", "previewStarted", "overviewOpened", "chapterStarted", "chapterFinished",
       "chapterOffered", "chaptersChanged", "tipShown"],
-    settings: ["offer", "helpButton", "theme", "tips"]
+    settings: ["offer", "helpButton", "theme", "fightTips"]
   });
   registerDebug();
   connect({openOverview, openSettings});
@@ -109,10 +117,28 @@ Hooks.once("i18nInit", () => {
 Hooks.once("ready", async () => {
   await languageReady;
   await baseline();
+  await moveFightTips();
   for ( const user of game.users ) seen.set(user.id, progressOf(user));
   startTour();
   noticeNewVersions();
 });
+
+/**
+ * The fight tips setting moved from "tips" to "fightTips", because "tips" now switches the line "Did you know?" of every
+ * Sephral module. A player who had switched the fight tips off keeps them off, once.
+ */
+async function moveFightTips() {
+  try {
+    if ( setting("tipsMoved") ) return;
+    if ( game.settings.get(MODULE_ID, "tips") === false ) {
+      await game.settings.set(MODULE_ID, "fightTips", false);
+      await game.settings.set(MODULE_ID, "tips", true);
+    }
+    await game.settings.set(MODULE_ID, "tipsMoved", true);
+  } catch(err) {
+    console.warn(`${MODULE_ID} | Could not move the fight tips setting`, err);
+  }
+}
 
 /**
  * The first time the active GM's client starts in a world: a world that is in use does not offer the tour on its own,

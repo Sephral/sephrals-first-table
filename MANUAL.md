@@ -174,10 +174,15 @@ The first button, *Sephral’s Modules*, and the module settings:
 | Look | The warm paper look (Signature) or the dark look of Foundry, per user. |
 | Offer the tour | World setting. *To new players at their first login*, *Only when I start it for a player* or *Never on its own*. Tips at a fight follow it. |
 | Help button | Shows the question mark in the token controls, per user. |
+| Show tips (Did you know?) | Per user. Shows the tip line in the player overview. |
 | Fight tips | Per user. Shows the tip at the first fight and at the first turn. |
 | Open the player overview | GM. Opens the window with the players. |
 | Guide for new players | Opens the list of chapters for you. A GM sees a preview, nothing is saved. |
 | Self test, Save debug file | See below. |
+
+## Tips
+
+The player overview of the GM shows a quiet line *Did you know?* with a tip about a feature that this browser has not used yet in this world. *Show me* points at the control, *Next tip* moves on, *Hide this tip* drops it for good and *No tips* switches the tips off. The setting *Show tips (Did you know?)* (this device only) brings them back. What was used or hidden is kept in the browser only, nothing is sent. The card of the guide for new players shows no such line. The fight tips of the guide are a different thing and have their own setting *Fight tips*.
 
 ## Self test
 

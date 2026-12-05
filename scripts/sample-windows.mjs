@@ -12,6 +12,7 @@ import {cardModels} from "./tour.mjs";
 import {SAMPLE_CHAPTERS, chapterCards, sampleRows} from "./sample-data.mjs";
 import {CHAPTER_IDS} from "./tour-logic.mjs";
 import {closeSample, markSample, openSampleDialog, openSampleHtml, sampleActions, sampleCast, sampleId} from "./samples.mjs";
+import {tipListHtml} from "./tips.mjs";
 
 const chapterTitle = id => t(`SFT.CHAPTERS.${id}.title`);
 
@@ -138,7 +139,9 @@ export function sampleWindows() {
       open: () => openOverview("overview-more", "more", "gm")},
     {id: "overview-empty", group: overview, label: `${overview}: ${t("SFT.Sample.overviewEmpty")}`,
       open: () => openOverview("overview-empty", null, "off")},
-    {id: "overview-ask", group: overview, label: `${overview}: ${t("SFT.Overview.allExperienced")}`, open: openAsk}
+    {id: "overview-ask", group: overview, label: `${overview}: ${t("SFT.Overview.allExperienced")}`, open: openAsk},
+    {id: "tips", group: overview, label: `${overview}: ${t("SFT.Sample.tips")}`,
+      open: () => openSampleHtml({moduleId: MODULE_ID, id: "tips", title: t("SFT.Sample.tips"), body: tipListHtml(MODULE_ID), width: 520})}
   );
   return entries;
 }

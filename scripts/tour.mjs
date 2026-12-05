@@ -665,7 +665,7 @@ export function describe() {
 function maybeTip(tip) {
   if ( !state.started || game.user.isGM ) return;
   const progress = progressOf();
-  const due = tipDue({tip, progress, mode: setting("offer"), isGM: game.user.isGM, enabled: setting("tips"),
+  const due = tipDue({tip, progress, mode: setting("offer"), isGM: game.user.isGM, enabled: setting("fightTips"),
     chapters: offeredChapterIds(), offered: offered()});
   if ( !due ) return;
   // A card on the screen is never replaced, except by one of its own kind
@@ -834,7 +834,7 @@ function onCardAction(action, event) {
     case "tipOff":
       state.view = "";
       hideCard();
-      game.settings.set(MODULE_ID, "tips", false);
+      game.settings.set(MODULE_ID, "fightTips", false);
       break;
     case "gear": hooksToUi.openSettings(); break;
     case "moved": {

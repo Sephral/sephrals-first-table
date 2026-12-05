@@ -1,5 +1,12 @@
 {
   "SFT": {
+    "Tips": {
+      "start": "Starte die Tour selbst für einen Spieler: Der Abspielknopf in seiner Zeile fragt ihn, ob das erste Kapitel starten soll.",
+      "experienced": "Wer den Tisch kennt, braucht keine Tour: Der Doktorhut in der Zeile eines Spielers markiert ihn als erfahren.",
+      "chapter": "Biete einem Spieler gezielt ein einzelnes Kapitel an, etwa das Kampfkapitel, mit den Schaltflächen in seiner Zeile.",
+      "steps": "Lass Kapitel oder einzelne Schritte für den ganzen Tisch weg: Entferne unten in der Liste das Häkchen davor.",
+      "preview": "Probiere die Einführung zuerst selbst aus: „Die Einführung selbst ausprobieren“ zeigt die Tour so, wie deine Spieler sie sehen."
+    },
     "gear": "Einstellungen",
     "LANGUAGE": {
       "default": "Wie Foundry",
@@ -28,7 +35,7 @@
         "name": "Hilfeknopf",
         "hint": "Zeigt das kleine Fragezeichen in der Leiste links. Es öffnet die Tour, beim SL die Spielerübersicht."
       },
-      "tips": {
+      "fightTips": {
         "name": "Kampftipps",
         "hint": "Zeigt beim ersten Kampf und bei deinem ersten Zug einen kurzen Tipp mit einem Link zum Kampfkapitel. Der Tipp erscheint nur, bis du das Kapitel kennst, und nur wenn dein SL die Einführung von sich aus anbietet."
       }
@@ -563,7 +570,8 @@
       "done": "Geschafft, eingeklappt und Tipps",
       "overviewPlayers": "Spieler an verschiedenen Stellen",
       "overviewMore": "Weitere Zustände, nur vom SL angeboten",
-      "overviewEmpty": "Keine Spieler, nie angeboten"
+      "overviewEmpty": "Keine Spieler, nie angeboten",
+      "tips": "Tipps (Wusstest du?)"
     }
   }
 }

@@ -28,7 +28,7 @@ export function describeState() {
     chapters: offeredChapterIds(),
     context: context(),
     players: {count: players.length, byStatus: statuses},
-    settings: Object.fromEntries(["offer", "helpButton", "theme", "uiLanguage", "tips"].map(key => [key, setting(key)])),
+    settings: Object.fromEntries(["offer", "helpButton", "theme", "uiLanguage", "fightTips"].map(key => [key, setting(key)])),
     activeGM: !!game.users?.activeGM
   };
 }

@@ -1,5 +1,12 @@
 {
   "SFT": {
+    "Tips": {
+      "start": "Start the tour for a player yourself: the play button in the player's row asks them to take the first chapter.",
+      "experienced": "Players who know the table need no tour: the graduation cap in a player's row marks them as experienced.",
+      "chapter": "Offer a single chapter to a player, for example the fight chapter, with the chips in the player's row.",
+      "steps": "Leave chapters or single steps out for the whole table: untick them in the list of chapters and steps further down.",
+      "preview": "Try the guide yourself first: \"Try the guide myself\" shows the tour the way your players see it."
+    },
     "gear": "Settings",
     "LANGUAGE": {
       "default": "Like Foundry",
@@ -28,7 +35,7 @@
         "name": "Help button",
         "hint": "Show the small question mark in the controls on the left. It opens the tour, or the player overview for a GM."
       },
-      "tips": {
+      "fightTips": {
         "name": "Fight tips",
         "hint": "Show a short tip when the first fight starts and at your first turn. It offers the fight chapter. Tips stop once you know that chapter, and only appear if your GM offers the guide on its own."
       }
@@ -563,7 +570,8 @@
       "done": "Done, folded and tips",
       "overviewPlayers": "Players at different points",
       "overviewMore": "More states, offered only by the GM",
-      "overviewEmpty": "No players, never offered"
+      "overviewEmpty": "No players, never offered",
+      "tips": "Tips (Did you know?)"
     }
   }
 }
