@@ -5,8 +5,8 @@
  */
 
 import {MODULE_ID, setting, t} from "./config.mjs";
-import {currentPlace, hideCard, hideRing, isShown, keepOnScreen, onAction, rectOfElement, rectOfSelector, rectOfToken,
-  setPlace, shownMode, showCard, showRing} from "./card.mjs";
+import {announceFree, currentPlace, hideCard, hideRing, isShown, keepOnScreen, onAction, rectOfElement, rectOfSelector, rectOfToken,
+  roomSoon, setPlace, shownMode, showCard, showRing} from "./card.mjs";
 import {eventOf, listenFor, registerDetection} from "./detect.mjs";
 import {inviteChapterOf, inviteOf, progressOf, saveProgress, touchesFlags} from "./progress.mjs";
 import {CHAPTERS, CHAPTER_IDS, SHEET_TABS, STATUS, STEP_DEFS, chapterSummary, completes, counts, currentStep, doKey, doneKey,
@@ -51,6 +51,8 @@ const state = {
   /** The step and its waiting state the ring was last drawn for. */
   ringKey: "",
   folded: false,
+  /** This player saw a card since the page loaded. */
+  greeted: false,
   timers: new Set(),
   started: false
 };
@@ -411,7 +413,8 @@ function stepModel(step, summary, chapter = state.chapter, folded = state.folded
     progress: {total: summary.total, done},
     buttons,
     link: {action: "stop", label: t("SFT.card.stop")},
-    folded
+    folded,
+    over: ((step.id === "roll") || def.needs.includes("sheetOpen")) ? sheetElement : null
   };
 }
 
@@ -435,6 +438,7 @@ function renderStep() {
   const ringKey = `${next.id}|${next.missing.length ? "wait" : "go"}|${state.folded ? "folded" : "open"}`;
   const changed = state.ringKey !== ringKey;
   state.ringKey = ringKey;
+  state.greeted = true;
   state.step = next.id;
   state.view = "step";
   state.missing = next.missing.join();
@@ -510,6 +514,7 @@ function persist() {
  * @param {"offer"|"invited"} kind
  */
 function showOffer(kind) {
+  state.greeted = true;
   state.step = null;
   state.view = kind;
   listenFor(null);
@@ -640,6 +645,18 @@ export function help() {
 /** Is a step on the card? */
 export function isRunning() {
   return !!state.step;
+}
+
+/**
+ * Is the tour speaking to this player, or about to? A module that opens a window by itself asks this first and waits for
+ * the hook "sephrals-first-table.free", so a new player does not find several windows on top of each other.
+ * @returns {boolean}
+ */
+export function isGuiding() {
+  if ( isShown() ) return !state.folded;
+  if ( state.greeted || !offeredChapterIds().length ) return false;
+  const kind = offerKind({progress: progressOf(), mode: setting("offer"), isGM: game.user.isGM, invite: inviteOf()});
+  return !!kind && mayOffer(kind);
 }
 
 /** The step on the card, or null. */
@@ -822,6 +839,7 @@ function onCardAction(action, event) {
     case "fold":
       state.folded = true;
       renderStep();
+      announceFree();
       break;
     case "unfold":
       state.folded = false;
@@ -923,7 +941,10 @@ export function startTour() {
   for ( const name of ["canvasReady", "createToken", "deleteToken", "controlToken", "createCombat", "deleteCombat",
     "updateCombat", "createCombatant", "deleteCombatant", "updateCombatant", "createChatMessage", "renderApplicationV2",
     "closeApplicationV2", "renderApplication", "closeApplication"] ) Hooks.on(name, refreshSoon);
-  window.addEventListener("resize", keepOnScreen);
+  window.addEventListener("resize", () => keepOnScreen());
+  // The card makes room for windows: when one opens or closes, and when the player has moved one
+  for ( const name of ["renderApplicationV2", "closeApplicationV2", "renderApplication", "closeApplication"] ) Hooks.on(name, roomSoon);
+  window.addEventListener("pointerup", roomSoon);
   Hooks.on("updateUser", (user, changes, options, userId) => {
     if ( (user.id !== game.user.id) || (userId === game.user.id) ) return;
     if ( !touchesFlags(changes) ) return;

@@ -136,6 +136,7 @@ The tip goes away by itself after 25 seconds. GMs never see tips.
 * **Seen it** marks a read step as done. **Skip** goes to the next step. **Stop the tour** puts the card away and keeps the steps done so far. It does not turn off the fight tips.
 * The minus button folds the card to a small pill. The pill opens it again.
 * Drag the card by its top line to move it. The place is remembered on this device.
+* When a window opens where the card is, the card moves to the nearest free place next to it and returns when the window is closed. Without room it shrinks to the pill, a click on the pill opens the card over the window. A new step always opens in full, and a card you drag over a window stays there.
 * The gear opens the module settings.
 * The card never appears by itself in the middle of a fight, except for the tip. A player who left a chapter half way finds it where they left off after a reload, folded to the pill while a fight is running (not in the fight chapter).
 
@@ -217,6 +218,7 @@ The first button in the module settings, *Sephral’s Modules* (GMs only), opens
 | `start({chapter, restart})` | Starts a chapter for you, the first one by default, from its first step with `restart: true`. A GM sees it as a preview. |
 | `stop()` | Stops your guide. The steps done so far are kept. |
 | `isRunning()` | Whether a step is on your card now. |
+| `isGuiding()` | Whether the tour is speaking to this player, or about to. The hook `sephrals-first-table.free` says when its card is gone. |
 | `currentStep()` | The id of the step on your card, or `null`. |
 | `currentChapter()` | The chapter that is running or was picked last, or an empty string. |
 | `steps()` | The ids of the steps the GM offers, in order. |

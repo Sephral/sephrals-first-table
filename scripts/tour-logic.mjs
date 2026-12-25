@@ -508,6 +508,53 @@ export function defaultPlace({toolsRight = 0, playersTop = null, cardHeight = 0,
 }
 
 /**
+ * Do two rectangles cover the same pixels?
+ * @param {{left: number, top: number, right: number, bottom: number}} a
+ * @param {{left: number, top: number, right: number, bottom: number}} b
+ * @returns {boolean}
+ */
+export function overlap(a, b) {
+  return (a.left < b.right) && (b.left < a.right) && (a.top < b.bottom) && (b.top < a.bottom);
+}
+
+/**
+ * The free place next to where the card belongs, when a window opened there: no other window, no tools, no sidebar
+ * under it.
+ * @param {object} around
+ * @param {{width: number, height: number}} around.card
+ * @param {{width: number, height: number}} around.view   The size of the page
+ * @param {{left: number, top: number}} around.home       Where the card belongs
+ * @param {{left: number, top: number, right: number, bottom: number}[]} around.taken
+ * @param {number} [around.gap]
+ * @returns {{left: number, top: number}|null}   Null when there is no room for the card
+ */
+export function freePlace({card, view, home, taken, gap = 8}) {
+  const maxLeft = view.width - card.width - gap;
+  const maxTop = view.height - card.height - gap;
+  if ( (maxLeft < gap) || (maxTop < gap) ) return null;
+  const inside = (value, max) => Math.round(Math.min(Math.max(gap, value), max));
+  const lefts = new Set([home.left, gap, maxLeft].map(v => inside(v, maxLeft)));
+  const tops = new Set([home.top, gap, maxTop].map(v => inside(v, maxTop)));
+  for ( const rect of taken ) {
+    for ( const v of [rect.right + gap, rect.left - card.width - gap] ) if ( (v >= gap) && (v <= maxLeft) ) lefts.add(Math.round(v));
+    for ( const v of [rect.bottom + gap, rect.top - card.height - gap] ) if ( (v >= gap) && (v <= maxTop) ) tops.add(Math.round(v));
+  }
+  let best = null;
+  let shortest = Infinity;
+  for ( const left of lefts ) {
+    for ( const top of tops ) {
+      const way = Math.hypot(left - home.left, top - home.top);
+      if ( way >= shortest ) continue;
+      const spot = {left, top, right: left + card.width, bottom: top + card.height};
+      if ( taken.some(rect => overlap(spot, rect)) ) continue;
+      best = {left, top};
+      shortest = way;
+    }
+  }
+  return best;
+}
+
+/**
  * The language key of a text for the game system when there is one, otherwise the key itself. In a dnd5e world the
  * suffix is "Dnd5e", as in "doDnd5e". The text may come from any active module or system.
  * @param {string} key

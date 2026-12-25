@@ -3,8 +3,8 @@
  * the way of the canvas. The card can be dragged by its header, folded to a small pill and moved out of the way.
  */
 
-import {esc, setting, t} from "./config.mjs";
-import {defaultPlace} from "./tour-logic.mjs";
+import {MODULE_ID, esc, setting, t} from "./config.mjs";
+import {defaultPlace, freePlace, overlap} from "./tour-logic.mjs";
 
 /** The card element, or null while none is shown. */
 let card = null;
@@ -20,6 +20,25 @@ let handler = () => {};
 
 /** Where the player moved the card to ({x, y} in pixels from the top left), or null for the default place. */
 let place = null;
+
+/** The card shrank to the pill by itself, because the open windows leave no room for it. */
+let squeezed = false;
+
+/** How large the open card is, to know whether it fits while only the pill shows. */
+let openSize = null;
+
+/** Windows the card may cover: the player put it there. */
+let covered = new WeakSet();
+
+let dragging = false;
+let roomTimers = [];
+
+/**
+ * Foundry's own parts around the map, which the card keeps clear of when it steps aside. The scene navigation and the
+ * chat messages stand in columns as high as the page, only what is in them counts.
+ */
+const FRAME = "#scene-controls, #scene-navigation .scene, #scene-navigation button, #players, #players *, #hotbar, #sidebar, "
+  + "#chat-notifications .chat-message, #chat-notifications textarea, #chat-notifications #roll-privacy";
 
 /**
  * Set the function that receives the clicks of the card.
@@ -58,8 +77,10 @@ export function shownMode() {
  * @param {{action: string, label: string, primary?: boolean, icon?: string, tooltip?: string}[]} [model.buttons]
  * @param {{action: string, label: string}} [model.link]     A quiet link at the end of the footer
  * @param {boolean} [model.folded]   Show only the pill
+ * @param {() => (Element|null)} [model.over]   The window this card talks about, which it may cover when there is no room
  */
 export function showCard(model) {
+  const fresh = !current || (current.mode !== model.mode) || (current.title !== model.title);
   // The tooltip of the button just clicked would lie over the new card
   if ( current?.mode !== model.mode ) game.tooltip?.deactivate?.();
   current = model;
@@ -74,12 +95,25 @@ export function showCard(model) {
   }
   card.dataset.mode = model.mode;
   card.dataset.sftTheme = setting("theme");
-  card.classList.toggle("is-folded", !!model.folded);
   card.setAttribute("aria-label", t("SFT.card.label"));
-  card.innerHTML = model.folded ? pillHtml(model) : cardHtml(model);
-  const head = card.querySelector(".sft-head");
-  if ( head ) head.addEventListener("pointerdown", startDrag);
-  keepOnScreen();
+  draw();
+  keepOnScreen({fresh});
+}
+
+/** Draw the current model, as the card or as the pill. */
+function draw() {
+  const folded = !!current.folded || squeezed;
+  card.classList.toggle("is-folded", folded);
+  card.innerHTML = folded ? pillHtml(current) : cardHtml(current);
+  card.querySelector(".sft-head")?.addEventListener("pointerdown", startDrag);
+  if ( !folded ) openSize = {width: card.offsetWidth, height: card.offsetHeight};
+}
+
+/** Shrink the card to the pill because of the open windows, or show it again. */
+function squeeze(on) {
+  if ( squeezed === on ) return;
+  squeezed = on;
+  draw();
 }
 
 /**
@@ -94,9 +128,21 @@ export function cardMarkup(model) {
 
 /** Remove the card. */
 export function hideCard() {
+  const was = !!card;
   card?.remove();
   card = null;
   current = null;
+  if ( was ) announceFree();
+}
+
+/**
+ * Tell other modules that the tour is out of the way (no card, or only the pill), a moment later: often the next card
+ * takes the place of the last one. They ask `api.isGuiding()` before they open a window by themselves.
+ */
+export function announceFree() {
+  setTimeout(() => {
+    if ( !card || current?.folded ) Hooks.callAll(`${MODULE_ID}.free`);
+  }, 400);
 }
 
 /**
@@ -169,6 +215,11 @@ function onClick(event) {
   if ( !target || !card?.contains(target) ) return;
   event.preventDefault();
   event.stopPropagation();
+  // The pill that made room for a window: the player wants to read the card, so it may lie over what is open now
+  if ( squeezed && (target.dataset.action === "unfold") ) {
+    coverWindows();
+    return makeRoom();
+  }
   handler(target.dataset.action, event);
 }
 
@@ -213,10 +264,92 @@ function surroundings() {
     cardHeight: card.offsetHeight, height: window.innerHeight};
 }
 
-/** Keep the card inside the window after the window or the card changed size. */
-export function keepOnScreen() {
+/** The windows open on the page, without minimized ones. */
+function openWindows() {
+  return [...document.querySelectorAll("body > .application, body > .window-app")].filter(element =>
+    !element.classList.contains("minimized") && !element.classList.contains("minimizing")
+    && [...element.children].some(child => child.classList.contains("window-header")));
+}
+
+/** @param {Element} element */
+function boxOf(element) {
+  const {left, top, right, bottom} = element.getBoundingClientRect();
+  return {left, top, right, bottom};
+}
+
+/** @param {{left: number, top: number, right: number, bottom: number}} box */
+function hasSize(box) {
+  return (box.right > box.left) && (box.bottom > box.top);
+}
+
+/** The place a window takes, with the tabs that some sheets hang on their side. */
+function windowBoxes(element) {
+  return [element, ...element.querySelectorAll("nav.tabs")].map(boxOf).filter(hasSize);
+}
+
+/** Where the open card belongs, whether it shows now or only the pill. Puts the card at its place to measure it. */
+function homeBox() {
+  applyPlace();
+  const box = boxOf(card);
+  const size = squeezed ? openSize : {width: card.offsetWidth, height: card.offsetHeight};
+  // The default place is measured from the bottom, a place the player chose from the top
+  const top = place ? box.top : box.bottom - size.height;
+  return {left: box.left, top, right: box.left + size.width, bottom: top + size.height};
+}
+
+/** The windows over the place where the card belongs. */
+function windowsOver(home) {
+  return openWindows().filter(element => windowBoxes(element).some(box => overlap(box, home)));
+}
+
+/** The card shows where it belongs: it may cover the windows that are there now, but no later ones. */
+function coverWindows() {
+  covered = new WeakSet(windowsOver(homeBox()));
+}
+
+/**
+ * Step aside while a window covers the place of the card, so that the player can use the window: to the nearest free
+ * place, or as the small pill when there is none. The card goes back as soon as its own place is free again.
+ * A card the player has not read yet, or one that explains the window, stays open even when there is no room.
+ * @param {object} [options]
+ * @param {boolean} [options.fresh]   The card has just come up
+ */
+function makeRoom({fresh = false} = {}) {
+  if ( !card || dragging ) return;
+  const home = homeBox();
+  const inTheWay = windowsOver(home).filter(element => !covered.has(element));
+  if ( !inTheWay.length ) return squeeze(false);
+  const taken = [...openWindows().flatMap(windowBoxes), ...[...document.querySelectorAll(FRAME)].map(boxOf).filter(hasSize)];
+  const view = {width: window.innerWidth, height: window.innerHeight};
+  let free = freePlace({card: {width: home.right - home.left, height: home.bottom - home.top}, view, home, taken});
+  if ( free ) squeeze(false);
+  else if ( !current.folded ) {
+    const topic = current.over?.();
+    if ( fresh || inTheWay.every(element => element === topic) ) {
+      coverWindows();
+      return squeeze(false);
+    }
+    squeeze(true);
+    applyPlace();
+    free = freePlace({card: {width: card.offsetWidth, height: card.offsetHeight}, view, home: boxOf(card), taken});
+  }
+  if ( !free ) return;
+  card.style.left = `${free.left}px`;
+  card.style.top = `${free.top}px`;
+  card.style.bottom = "auto";
+}
+
+/** Look again whether the card is in the way, now and once more when a window has finished opening or closing. */
+export function roomSoon() {
   if ( !card ) return;
-  if ( !place ) return applyPlace();
+  for ( const timer of roomTimers ) clearTimeout(timer);
+  roomTimers = [60, 500].map(ms => setTimeout(() => makeRoom(), ms));
+}
+
+/** Keep the card inside the window after the window or the card changed size. */
+export function keepOnScreen({fresh = false} = {}) {
+  if ( !card ) return;
+  if ( !place ) return makeRoom({fresh});
   const rect = card.getBoundingClientRect();
   const x = Math.min(Math.max(0, place.x), Math.max(0, window.innerWidth - rect.width));
   const y = Math.min(Math.max(0, place.y), Math.max(0, window.innerHeight - 40));
@@ -224,6 +357,7 @@ export function keepOnScreen() {
     place = {x, y};
     applyPlace();
   }
+  makeRoom({fresh});
 }
 
 /** @param {PointerEvent} event */
@@ -233,6 +367,7 @@ function startDrag(event) {
   const dx = event.clientX - rect.left;
   const dy = event.clientY - rect.top;
   card.classList.add("is-dragging");
+  dragging = true;
   const move = e => {
     place = {x: Math.round(e.clientX - dx), y: Math.round(e.clientY - dy)};
     applyPlace();
@@ -242,6 +377,9 @@ function startDrag(event) {
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", stop);
     card?.classList.remove("is-dragging");
+    dragging = false;
+    // Over a window on purpose: the card stays there
+    if ( card ) coverWindows();
     handler("moved", {place});
   };
   window.addEventListener("pointermove", move);

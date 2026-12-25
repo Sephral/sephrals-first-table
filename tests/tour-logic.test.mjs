@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {CHAPTERS, CHAPTER_IDS, DRAG_WINDOW, KEY_WINDOW, MAX_OFFERS, SHEET_TABS, STATUS, STEP_DEFS, STEP_IDS, TIP_IDS,
-  appKind, chapterOf, chapterSteps, chapterSummary, chaptersSetting, chatEvents, classifyMove, cleanProgress, completes, defaultPlace,
+  appKind, chapterOf, chapterSteps, chapterSummary, chaptersSetting, chatEvents, classifyMove, cleanProgress, completes, defaultPlace, freePlace, overlap,
   controlEvent, counts, currentStep, doKey, doneKey, experiencedProgress, finishProgress, inviteChapter, isEstablished,
   isMeasuring, isOwnPing, laterProgress, markStep, offerKind, offeredChapters, offeredSteps, permissiveContext, planSteps,
   playerSummary, progressDelta, startProgress, stepEvents, stepsSetting, stopProgress, storedProgress, systemKey, tipDue,
@@ -493,4 +493,27 @@ test("the card keeps clear of the tool buttons and the list of players", () => {
   assert.deepEqual(defaultPlace({toolsRight: 88, playersTop: 760, cardHeight: 250, height: 900}), {left: 98, bottom: 150});
   assert.deepEqual(defaultPlace({toolsRight: 120, playersTop: 640, cardHeight: 250, height: 900}), {left: 130, bottom: 270});
   assert.deepEqual(defaultPlace({toolsRight: 88, playersTop: 300, cardHeight: 400, height: 720}), {left: 98, bottom: 312});
+});
+
+test("the card steps aside to the nearest free place", () => {
+  const card = {width: 300, height: 250};
+  const view = {width: 1280, height: 720};
+  const home = {left: 98, top: 320};
+  const box = (left, top, right, bottom) => ({left, top, right, bottom});
+  assert.deepEqual(freePlace({card, view, home, taken: []}), home);
+  // A window over its left part: right of it is nearer than above
+  assert.deepEqual(freePlace({card, view, home, taken: [box(0, 100, 200, 720)]}), {left: 208, top: 320});
+  // A wide window at the bottom: above it
+  assert.deepEqual(freePlace({card, view, home, taken: [box(0, 400, 1280, 720)]}), {left: 98, top: 142});
+  // Two windows with a gap that is too narrow between them
+  assert.deepEqual(freePlace({card, view, home, taken: [box(0, 0, 500, 720), box(700, 0, 900, 720)]}), {left: 908, top: 320});
+  // No room at all, and a card larger than the page
+  assert.equal(freePlace({card, view, home, taken: [box(150, 50, 1150, 700)]}), null);
+  assert.equal(freePlace({card: {width: 1400, height: 250}, view, home, taken: []}), null);
+});
+
+test("two rectangles that only touch do not overlap", () => {
+  const a = {left: 0, top: 0, right: 10, bottom: 10};
+  assert.equal(overlap(a, {left: 10, top: 0, right: 20, bottom: 10}), false);
+  assert.equal(overlap(a, {left: 9, top: 9, right: 20, bottom: 20}), true);
 });

@@ -24,6 +24,21 @@ export function setting(key) {
 }
 
 /**
+ * The names of the sidebar tabs as they stand on this screen: tabCombat, tabJournal and so on. Foundry names them, in its
+ * own language and with the words of its translation, so a text of the tour never calls a tab by another name.
+ * @returns {Record<string, string>}
+ */
+export function tabNames() {
+  const names = {};
+  for ( const [id, {tooltip, documentName} = {}] of Object.entries(ui.sidebar?.constructor?.TABS ?? {}) ) {
+    const button = document.querySelector(`#sidebar [data-action="tab"][data-tab="${id}"]`);
+    const key = tooltip ?? (documentName ? getDocumentClass(documentName)?.metadata?.labelPlural : "") ?? "";
+    names[`tab${id.charAt(0).toUpperCase()}${id.slice(1)}`] = button?.ariaLabel || game.i18n.localize(key) || id;
+  }
+  return names;
+}
+
+/**
  * Localize a key, with optional data. A text written for the world's game system wins (see systemKey).
  * @param {string} key
  * @param {object} [data]
@@ -31,6 +46,7 @@ export function setting(key) {
  */
 export function t(key, data) {
   const name = systemKey(key, game.system?.id, k => game.i18n.has(k));
+  if ( game.i18n.localize(name).includes("{tab") ) data = {...tabNames(), ...data};
   return data ? game.i18n.format(name, data) : game.i18n.localize(name);
 }
 

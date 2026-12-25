@@ -162,8 +162,8 @@
       },
       "journal": {
         "title": "Journals and handouts",
-        "text": "Maps, notes and handouts your GM shares with you live in the Journal tab of the sidebar. Look there when you want to read something again.",
-        "do": "Open the Journal tab in the sidebar, the book icon, and open an entry.",
+        "text": "Maps, notes and handouts your GM shares with you live in the {tabJournal} tab of the sidebar. Look there when you want to read something again.",
+        "do": "Open the {tabJournal} tab in the sidebar, the book icon, and open an entry.",
         "done": "That is where the story notes live."
       },
       "sbChat": {
@@ -178,79 +178,79 @@
         "do": "Click one of the small buttons next to the chat box."
       },
       "sbCombat": {
-        "title": "The combat tab",
+        "title": "{tabCombat}",
         "text": "When a fight starts, the combat tracker lists everybody in the order they act. The highlighted name is whose turn it is.",
-        "do": "Open the Combat tab, the crossed swords."
+        "do": "Open the {tabCombat} tab, the crossed swords."
       },
       "sbScenes": {
-        "title": "Scenes",
+        "title": "{tabScenes}",
         "text": "Scenes are the maps of the game. You see this tab because your GM lets you pick scenes yourself.",
-        "do": "Open the Scenes tab, the map."
+        "do": "Open the {tabScenes} tab, the map."
       },
       "sbPlaceables": {
-        "title": "Placeables",
+        "title": "{tabPlaceables}",
         "text": "This tab lists the tokens and other things on the current map that you can see.",
-        "do": "Open the Placeables tab."
+        "do": "Open the {tabPlaceables} tab."
       },
       "sbActors": {
-        "title": "Actors",
+        "title": "{tabActors}",
         "text": "Characters and creatures live here. You can open your own character from this list, and others as far as your GM allows.",
-        "do": "Open the Actors tab, the people icon."
+        "do": "Open the {tabActors} tab, the people icon."
       },
       "sbItems": {
-        "title": "Items",
+        "title": "{tabItems}",
         "text": "Items of the game world, like weapons and gear. You see the ones your GM shared. The things your hero carries are on your sheet.",
-        "do": "Open the Items tab, the suitcase."
+        "do": "Open the {tabItems} tab, the suitcase."
       },
       "sbJournal": {
-        "title": "The journal",
+        "title": "{tabJournal}",
         "text": "Handouts, maps and notes your GM shares with you. Look here when you want to read something again.",
-        "do": "Open the Journal tab, the book."
+        "do": "Open the {tabJournal} tab, the book."
       },
       "sbTables": {
-        "title": "Roll tables",
+        "title": "{tabTables}",
         "text": "Random tables for loot and surprises. The GM usually rolls them, but you may roll the ones shared with you.",
-        "do": "Open the Rollable Tables tab, the list."
+        "do": "Open the {tabTables} tab, the list."
       },
       "sbCards": {
-        "title": "Card stacks",
+        "title": "{tabCards}",
         "text": "Stacks of cards, like decks and hands, if your game uses them. It is fine when this tab is empty.",
-        "do": "Open the Card Stacks tab."
+        "do": "Open the {tabCards} tab."
       },
       "sbMacros": {
-        "title": "Macros",
+        "title": "{tabMacros}",
         "text": "Macros are saved little actions that run with one click, like a favorite roll. You can drag them from here to the bar at the bottom.",
-        "do": "Open the Macros tab."
+        "do": "Open the {tabMacros} tab."
       },
       "sbPlaylists": {
-        "title": "Playlists",
+        "title": "{tabPlaylists}",
         "text": "Music and sounds of the game. You usually cannot start them, but you decide how loud they are for you.",
-        "do": "Open the Playlists tab, the music note."
+        "do": "Open the {tabPlaylists} tab, the music note."
       },
       "sbVolume": {
         "title": "Your own volume",
-        "text": "The sliders at the top of the Playlists tab set the volume of music, ambient sounds and interface sounds. They change only your own screen.",
+        "text": "The sliders at the top of the {tabPlaylists} tab set the volume of music, ambient sounds and interface sounds. They change only your own screen.",
         "do": "Move one of the volume sliders."
       },
       "sbCompendium": {
-        "title": "Compendiums",
+        "title": "{tabCompendium}",
         "text": "Compendiums are the libraries of the game: rules, creatures, spells. You see the ones your GM opened for players.",
-        "do": "Open the Compendium Packs tab, the atlas."
+        "do": "Open the {tabCompendium} tab, the atlas."
       },
       "sbSettings": {
         "title": "Settings",
         "text": "The gears tab holds your personal settings and a few helpful windows, and it is where you leave the game.",
-        "do": "Open the Settings tab, the gears."
+        "do": "Open the {tabSettings} tab, the gears."
       },
       "sbConfigure": {
         "title": "Game settings",
         "text": "Volumes, the look of the interface, the language and many details. These settings are yours alone and change nothing for the others.",
-        "do": "In the Settings tab click the button for the game settings, look around and close the window again."
+        "do": "In the {tabSettings} tab click the button for the game settings, look around and close the window again."
       },
       "sbControls": {
         "title": "The key overview",
         "text": "Every key of the game is listed here, grouped by topic. You can change them, and it is where you find a key you forgot.",
-        "do": "In the Settings tab click the button for the controls and look through the list."
+        "do": "In the {tabSettings} tab click the button for the controls and look through the list."
       },
       "scTokens": {
         "title": "Token controls",
@@ -368,12 +368,12 @@
       "fiTracker": {
         "title": "The combat tracker",
         "text": "It lists everybody in the fight in turn order, with the round at the top. Your character is somewhere in that list.",
-        "do": "Open the Combat tab."
+        "do": "Open the {tabCombat} tab."
       },
       "fiInitiative": {
         "title": "Roll initiative",
         "text": "Before the first turn everybody rolls initiative, which decides the order. You roll yours from your own entry.",
-        "do": "Click the die next to your name in the Combat tab. If a window asks for details, confirm the roll."
+        "do": "Click the die next to your name in the {tabCombat} tab. If a window asks for details, confirm the roll."
       },
       "fiTurn": {
         "title": "Whose turn is it?",
@@ -383,7 +383,7 @@
       "fiEnd": {
         "title": "End your turn",
         "text": "When you are done, you end your own turn so the next one can go. The button appears only on your turn.",
-        "do": "Click the End Turn button in the Combat tab."
+        "do": "Click the End Turn button in the {tabCombat} tab."
       },
       "fiTarget": {
         "title": "Target before you act",
@@ -438,7 +438,7 @@
       "scKeys": {
         "title": "Keys for the tools",
         "text": "Most tools have a key, like T for targets. The key overview lists all of them, and you can change them.",
-        "do": "Open the Settings tab, click the button for the controls and look through the list."
+        "do": "Open the {tabSettings} tab, click the button for the controls and look through the list."
       },
       "cdWhisper": {
         "title": "Whisper to someone",
@@ -539,7 +539,7 @@
       },
       "myTurn": {
         "title": "It is your turn",
-        "text": "Move, act, and then end your turn in the Combat tab. The fight guide shows you where everything is."
+        "text": "Move, act, and then end your turn in the {tabCombat} tab. The fight guide shows you where everything is."
       }
     },
     "CHAPTERS": {

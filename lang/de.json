@@ -37,7 +37,7 @@
       },
       "fightTips": {
         "name": "Kampftipps",
-        "hint": "Zeigt beim ersten Kampf und bei deinem ersten Zug einen kurzen Tipp mit einem Link zum Kampfkapitel. Der Tipp erscheint nur, bis du das Kapitel kennst, und nur wenn dein SL die Einführung von sich aus anbietet."
+        "hint": "Zeigt beim ersten Kampf und bei deinem ersten Zug einen kurzen Tipp mit einem Link zum Kampfkapitel. Der Tipp erscheint nur, bis du das Kapitel kennst, und nur wenn deine SL die Einführung von sich aus anbietet."
       }
     },
     "Tool": {
@@ -65,14 +65,14 @@
       "kicker": "Willkommen",
       "title": "Hallo {name}, neu am Tisch?",
       "text": "Eine kurze Tour zeigt dir in etwa drei Minuten das Wichtigste: deinen Bogen, einen Wurf, wie du dich bewegst und etwas anpingst, und den Chat. Sie wartet bei jedem Schritt auf dich, und du kannst jederzeit aufhören. Weitere Kapitel warten hinter dem Fragezeichen in der Leiste links.",
-      "invited": "Dein SL möchte dir den Einstieg zeigen. Das dauert etwa drei Minuten. Die Tour wartet bei jedem Schritt auf dich, und du kannst jederzeit aufhören.",
+      "invited": "Deine SL möchte dir den Einstieg zeigen. Das dauert etwa drei Minuten. Die Tour wartet bei jedem Schritt auf dich, und du kannst jederzeit aufhören.",
       "start": "Zeig es mir",
       "later": "Jetzt nicht",
       "known": "Ich kenne Foundry",
-      "invitedChapter": "Dein SL möchte dir das Kapitel \"{chapter}\" zeigen. Es wartet bei jedem Schritt auf dich, und du kannst jederzeit aufhören."
+      "invitedChapter": "Deine SL möchte dir das Kapitel \"{chapter}\" zeigen. Es wartet bei jedem Schritt auf dich, und du kannst jederzeit aufhören."
     },
     "missing": {
-      "ownToken": "Keines deiner Tokens ist gerade auf dieser Szene. Überspringe den Schritt oder warte, bis dein SL dein Token auf die Karte setzt.",
+      "ownToken": "Keines deiner Tokens ist gerade auf dieser Szene. Überspringe den Schritt oder warte, bis deine SL dein Token auf die Karte setzt.",
       "otherToken": "Auf dieser Szene gibt es kein anderes Token zum Anvisieren. Überspringe den Schritt, wenn du nicht warten willst.",
       "canvas": "Die Karte ist noch nicht bereit. Überspringe den Schritt oder warte einen Moment.",
       "combat": "Auf dieser Szene läuft gerade kein Kampf. Der Schritt wartet auf den nächsten Kampf, oder überspringe ihn.",
@@ -155,15 +155,15 @@
         "done": "Nachricht gesendet."
       },
       "whisper": {
-        "title": "Dem SL flüstern",
-        "text": "Geflüstertes ist privat. Nutze es, um deinen SL etwas zu fragen oder zu sagen, was deine Figur heimlich tut.",
+        "title": "Der SL flüstern",
+        "text": "Geflüstertes ist privat. Nutze es, um deine SL etwas zu fragen oder zu sagen, was deine Figur heimlich tut.",
         "do": "Tippe /w gm und deine Nachricht, zum Beispiel /w gm Hallo!",
-        "done": "Dein SL hat deine Nachricht bekommen."
+        "done": "Deine SL hat deine Nachricht bekommen."
       },
       "journal": {
         "title": "Journale und Handouts",
-        "text": "Karten, Notizen und Handouts, die dein SL mit dir teilt, liegen im Reiter Journal in der Seitenleiste. Schau dort nach, wenn du etwas nachlesen willst.",
-        "do": "Öffne in der Seitenleiste den Reiter Journal (das Buchsymbol) und dann einen Eintrag.",
+        "text": "Karten, Notizen und Handouts, die deine SL mit dir teilt, liegen im Reiter „{tabJournal}“ in der Seitenleiste. Schau dort nach, wenn du etwas nachlesen willst.",
+        "do": "Öffne in der Seitenleiste den Reiter „{tabJournal}“ (das Buchsymbol) und dann einen Eintrag.",
         "done": "Dort liegen die Notizen zur Geschichte."
       },
       "sbChat": {
@@ -173,84 +173,84 @@
       },
       "sbMode": {
         "title": "Wer sieht deinen Wurf?",
-        "text": "Neben dem Chatfeld wählst du, wer deine nächsten Würfe sieht: alle, nur der SL, nur der SL und du siehst nichts davon (blind), oder nur du.",
-        "textV14": "Neben dem Chatfeld wählst du, wer deine nächsten Nachrichten und Würfe sieht: alle, nur der SL, nur der SL und du siehst nichts davon (blind), oder nur du. Du kannst auch als dein Charakter sprechen.",
+        "text": "Neben dem Chatfeld wählst du, wer deine nächsten Würfe sieht: alle, nur die SL, nur die SL und du siehst nichts davon (blind), oder nur du.",
+        "textV14": "Neben dem Chatfeld wählst du, wer deine nächsten Nachrichten und Würfe sieht: alle, nur die SL, nur die SL und du siehst nichts davon (blind), oder nur du. Du kannst auch als dein Charakter sprechen.",
         "do": "Klicke einen der kleinen Knöpfe neben dem Chatfeld an."
       },
       "sbCombat": {
-        "title": "Der Reiter Kampf",
+        "title": "{tabCombat}",
         "text": "Beginnt ein Kampf, listet die Kampfleiste alle in der Reihenfolge auf, in der sie handeln. Der hervorgehobene Name ist an der Reihe.",
-        "do": "Öffne den Reiter Kampf, die gekreuzten Schwerter."
+        "do": "Öffne den Reiter „{tabCombat}“, die gekreuzten Schwerter."
       },
       "sbScenes": {
-        "title": "Szenen",
-        "text": "Szenen sind die Karten des Spiels. Du siehst diesen Reiter, weil dein SL dir erlaubt, Szenen selbst zu wählen.",
-        "do": "Öffne den Reiter Szenen, die Karte."
+        "title": "{tabScenes}",
+        "text": "Szenen sind die Karten des Spiels. Du siehst diesen Reiter, weil deine SL dir erlaubt, Szenen selbst zu wählen.",
+        "do": "Öffne den Reiter „{tabScenes}“, die Karte."
       },
       "sbPlaceables": {
-        "title": "Platzierbare Objekte",
+        "title": "{tabPlaceables}",
         "text": "Dieser Reiter listet die Tokens und andere Dinge auf der aktuellen Karte, die du sehen kannst.",
-        "do": "Öffne den Reiter Platzierbare Objekte."
+        "do": "Öffne den Reiter „{tabPlaceables}“."
       },
       "sbActors": {
-        "title": "Akteure",
-        "text": "Hier wohnen Charaktere und Kreaturen. Deinen eigenen Charakter kannst du aus dieser Liste öffnen, andere so weit, wie dein SL es erlaubt.",
-        "do": "Öffne den Reiter Akteure, das Personensymbol."
+        "title": "{tabActors}",
+        "text": "Hier wohnen Charaktere und Kreaturen. Deinen eigenen Charakter kannst du aus dieser Liste öffnen, andere so weit, wie deine SL es erlaubt.",
+        "do": "Öffne den Reiter „{tabActors}“, das Personensymbol."
       },
       "sbItems": {
-        "title": "Gegenstände",
-        "text": "Gegenstände der Spielwelt, zum Beispiel Waffen und Ausrüstung. Du siehst die, die dein SL geteilt hat. Was dein Held trägt, steht auf deinem Bogen.",
-        "do": "Öffne den Reiter Gegenstände, den Koffer."
+        "title": "{tabItems}",
+        "text": "Gegenstände der Spielwelt, zum Beispiel Waffen und Ausrüstung. Du siehst die, die deine SL geteilt hat. Was dein Held trägt, steht auf deinem Bogen.",
+        "do": "Öffne den Reiter „{tabItems}“, den Koffer."
       },
       "sbJournal": {
-        "title": "Das Journal",
-        "text": "Handouts, Karten und Notizen, die dein SL mit dir teilt. Schau hier nach, wenn du etwas nachlesen willst.",
-        "do": "Öffne den Reiter Journal, das Buch."
+        "title": "{tabJournal}",
+        "text": "Handouts, Karten und Notizen, die deine SL mit dir teilt. Schau hier nach, wenn du etwas nachlesen willst.",
+        "do": "Öffne den Reiter „{tabJournal}“, das Buch."
       },
       "sbTables": {
-        "title": "Zufallstabellen",
-        "text": "Zufallstabellen für Beute und Überraschungen. Meist würfelt der SL darauf, aber die mit dir geteilten darfst du selbst würfeln.",
-        "do": "Öffne den Reiter Zufallstabellen, die Liste."
+        "title": "{tabTables}",
+        "text": "Zufallstabellen für Beute und Überraschungen. Meist würfelt die SL darauf, aber die mit dir geteilten darfst du selbst würfeln.",
+        "do": "Öffne den Reiter „{tabTables}“, die Liste."
       },
       "sbCards": {
-        "title": "Kartenstapel",
+        "title": "{tabCards}",
         "text": "Stapel und Handkarten, falls dein Spiel sie nutzt. Es ist in Ordnung, wenn dieser Reiter leer ist.",
-        "do": "Öffne den Reiter Kartenstapel."
+        "do": "Öffne den Reiter „{tabCards}“."
       },
       "sbMacros": {
-        "title": "Makros",
+        "title": "{tabMacros}",
         "text": "Makros sind kleine gespeicherte Abläufe, die mit einem Klick starten, zum Beispiel ein Lieblingswurf. Du kannst sie von hier auf die Leiste am unteren Rand ziehen.",
-        "do": "Öffne den Reiter Makros."
+        "do": "Öffne den Reiter „{tabMacros}“."
       },
       "sbPlaylists": {
-        "title": "Playlists",
+        "title": "{tabPlaylists}",
         "text": "Musik und Geräusche des Spiels. Du kannst sie meist nicht starten, aber du bestimmst, wie laut sie für dich sind.",
-        "do": "Öffne den Reiter Playlists, die Note."
+        "do": "Öffne den Reiter „{tabPlaylists}“, die Note."
       },
       "sbVolume": {
         "title": "Deine eigene Lautstärke",
-        "text": "Die Regler oben im Reiter Playlists stellen die Lautstärke von Musik, Umgebungsgeräuschen und Bedienungstönen ein. Sie ändern nur deinen eigenen Bildschirm.",
+        "text": "Die Regler oben im Reiter „{tabPlaylists}“ stellen die Lautstärke von Musik, Umgebungsgeräuschen und Bedienungstönen ein. Sie ändern nur deinen eigenen Bildschirm.",
         "do": "Bewege einen der Lautstärkeregler."
       },
       "sbCompendium": {
-        "title": "Kompendien",
-        "text": "Kompendien sind die Bibliotheken des Spiels: Regeln, Kreaturen, Zauber. Du siehst die, die dein SL für Spieler geöffnet hat.",
-        "do": "Öffne den Reiter Kompendien, den Atlas."
+        "title": "{tabCompendium}",
+        "text": "Kompendien sind die Bibliotheken des Spiels: Regeln, Kreaturen, Zauber. Du siehst die, die deine SL für Spieler geöffnet hat.",
+        "do": "Öffne den Reiter „{tabCompendium}“, den Atlas."
       },
       "sbSettings": {
         "title": "Einstellungen",
         "text": "Der Reiter mit den Zahnrädern enthält deine persönlichen Einstellungen und ein paar hilfreiche Fenster, und von hier verlässt du das Spiel.",
-        "do": "Öffne den Reiter Einstellungen, die Zahnräder."
+        "do": "Öffne den Reiter „{tabSettings}“, die Zahnräder."
       },
       "sbConfigure": {
         "title": "Spieleinstellungen",
         "text": "Lautstärken, das Aussehen der Oberfläche, die Sprache und viele Einzelheiten. Diese Einstellungen gehören dir allein und ändern nichts für die anderen.",
-        "do": "Klicke im Reiter Einstellungen auf den Knopf für die Spieleinstellungen, sieh dich um und schließe das Fenster wieder."
+        "do": "Klicke im Reiter „{tabSettings}“ auf den Knopf für die Spieleinstellungen, sieh dich um und schließe das Fenster wieder."
       },
       "sbControls": {
         "title": "Die Tastenübersicht",
         "text": "Alle Tasten des Spiels stehen hier nach Themen geordnet. Du kannst sie ändern, und hier findest du auch eine Taste wieder, die du vergessen hast.",
-        "do": "Klicke im Reiter Einstellungen auf den Knopf für die Steuerung und sieh dir die Liste an."
+        "do": "Klicke im Reiter „{tabSettings}“ auf den Knopf für die Steuerung und sieh dir die Liste an."
       },
       "scTokens": {
         "title": "Tokenwerkzeuge",
@@ -337,7 +337,7 @@
       },
       "shRest": {
         "title": "Rasten",
-        "text": "Kurze und lange Rasten geben Trefferpunkte und verbrauchte Fähigkeiten zurück. Du rastest, wenn die Gruppe rastet, und dein SL sagt dir wann.",
+        "text": "Kurze und lange Rasten geben Trefferpunkte und verbrauchte Fähigkeiten zurück. Du rastest, wenn die Gruppe rastet, und deine SL sagt dir wann.",
         "do": "Klicke auf deinem Bogen auf den Knopf für eine kurze Rast und brich das Fenster dann ab, ohne zu rasten."
       },
       "cdRoll": {
@@ -357,7 +357,7 @@
       },
       "cdPrivate": {
         "title": "Private Würfe",
-        "text": "Einen privaten Wurf sehen nur du und der SL, einen Wurf für dich selbst nur du. Alle anderen sehen nichts davon.",
+        "text": "Einen privaten Wurf sehen nur du und die SL, einen Wurf für dich selbst nur du. Alle anderen sehen nichts davon.",
         "do": "Wähle neben dem Chatfeld einen privaten Modus, tippe dann /r 1d20 und drücke Enter. Stelle danach wieder auf öffentlich."
       },
       "cdEmote": {
@@ -368,12 +368,12 @@
       "fiTracker": {
         "title": "Die Kampfleiste",
         "text": "Sie listet alle im Kampf in der Reihenfolge der Züge auf, oben steht die Runde. Dein Charakter steht irgendwo in dieser Liste.",
-        "do": "Öffne den Reiter Kampf."
+        "do": "Öffne den Reiter „{tabCombat}“."
       },
       "fiInitiative": {
         "title": "Initiative würfeln",
         "text": "Vor dem ersten Zug würfeln alle Initiative, das bestimmt die Reihenfolge. Deine würfelst du an deinem eigenen Eintrag.",
-        "do": "Klicke im Reiter Kampf auf den Würfel neben deinem Namen. Fragt ein Fenster nach Einzelheiten, bestätige den Wurf."
+        "do": "Klicke im Reiter „{tabCombat}“ auf den Würfel neben deinem Namen. Fragt ein Fenster nach Einzelheiten, bestätige den Wurf."
       },
       "fiTurn": {
         "title": "Wer ist dran?",
@@ -383,7 +383,7 @@
       "fiEnd": {
         "title": "Zug beenden",
         "text": "Bist du fertig, beendest du deinen eigenen Zug, damit der Nächste loslegen kann. Der Knopf erscheint nur in deinem Zug.",
-        "do": "Klicke im Reiter Kampf auf den Knopf zum Beenden des Zugs."
+        "do": "Klicke im Reiter „{tabCombat}“ auf den Knopf zum Beenden des Zugs."
       },
       "fiTarget": {
         "title": "Ziel wählen, bevor du handelst",
@@ -402,7 +402,7 @@
       },
       "fiElevation": {
         "title": "Höhe",
-        "text": "Fliegen oder klettern? Das Höhenfeld im Tokenmenü sagt, wie hoch dein Token ist, wenn dein SL dir das Ändern erlaubt.",
+        "text": "Fliegen oder klettern? Das Höhenfeld im Tokenmenü sagt, wie hoch dein Token ist, wenn deine SL dir das Ändern erlaubt.",
         "do": "Öffne das Tokenmenü und tippe eine Zahl ins Höhenfeld, oder markiere den Schritt als gesehen."
       },
       "exHotbar": {
@@ -422,7 +422,7 @@
       },
       "exPause": {
         "title": "Pause",
-        "text": "Pausiert der SL das Spiel, sagt das ein großes Banner, und niemand bewegt sich. Atme durch, es geht gleich weiter.",
+        "text": "Pausiert die SL das Spiel, sagt das ein großes Banner, und niemand bewegt sich. Atme durch, es geht gleich weiter.",
         "do": "Hier gibt es nichts zu klicken. Markiere den Schritt als gesehen."
       },
       "exAlt": {
@@ -431,18 +431,18 @@
         "do": "Halte Alt auf der Karte einen Moment gedrückt und markiere den Schritt dann als gesehen."
       },
       "exPing": {
-        "title": "Pings und der SL",
-        "text": "Den Ping kennst du: Halte auf der Karte gedrückt, und alle sehen einen Ring. Nur der SL kann den Blick aller auf eine Stelle ziehen, indem er beim Pingen Shift hält. Springt dein Bild also plötzlich, war das der SL.",
+        "title": "Pings und die SL",
+        "text": "Den Ping kennst du: Halte auf der Karte gedrückt, und alle sehen einen Ring. Nur die SL kann den Blick aller auf eine Stelle ziehen, indem sie beim Pingen Shift hält. Springt dein Bild also plötzlich, war das die SL.",
         "do": "Hier gibt es nichts zu klicken, merke es dir einfach. Markiere den Schritt als gesehen."
       },
       "scKeys": {
         "title": "Tasten für die Werkzeuge",
         "text": "Die meisten Werkzeuge haben eine Taste, wie T für Ziele. Die Tastenübersicht listet alle auf, und du kannst sie ändern.",
-        "do": "Öffne den Reiter Einstellungen, klicke auf den Knopf für die Steuerung und sieh dir die Liste an."
+        "do": "Öffne den Reiter „{tabSettings}“, klicke auf den Knopf für die Steuerung und sieh dir die Liste an."
       },
       "cdWhisper": {
         "title": "Jemandem flüstern",
-        "text": "Tippe /w, einen Namen und deine Nachricht, dann liest nur diese Person sie. Du kannst auch anderen Spielern flüstern, nicht nur dem SL.",
+        "text": "Tippe /w, einen Namen und deine Nachricht, dann liest nur diese Person sie. Du kannst auch anderen Spielern flüstern, nicht nur der SL.",
         "do": "Tippe /w und einen Namen, zum Beispiel deinen eigenen, dann eine Nachricht, und drücke Enter."
       }
     },
@@ -539,7 +539,7 @@
       },
       "myTurn": {
         "title": "Du bist dran",
-        "text": "Bewege dich, handle, und beende dann deinen Zug im Reiter Kampf. Die Kampfeinführung zeigt dir, wo alles ist."
+        "text": "Bewege dich, handle, und beende dann deinen Zug im Reiter „{tabCombat}“. Die Kampfeinführung zeigt dir, wo alles ist."
       }
     },
     "CHAPTERS": {
@@ -571,7 +571,7 @@
       "menu": "Kapitelliste",
       "done": "Geschafft, eingeklappt und Tipps",
       "overviewPlayers": "Spieler an verschiedenen Stellen",
-      "overviewMore": "Weitere Zustände, nur vom SL angeboten",
+      "overviewMore": "Weitere Zustände, nur von der SL angeboten",
       "overviewEmpty": "Keine Spieler, nie angeboten",
       "tips": "Tipps (Wusstest du?)"
     }

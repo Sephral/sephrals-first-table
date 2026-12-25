@@ -9,7 +9,7 @@ import {openOverview, refreshOverview, syncSteps} from "./overview-app.mjs";
 import {inviteUser, progressOf, resetUser, saveProgress, touchesFlags} from "./progress.mjs";
 import {noticeNewVersions, runSelfTest} from "./selftest.mjs";
 import {changeLanguage, registerSettings} from "./settings.mjs";
-import {connect, currentChapter, currentStepId, help, isRunning, offered, offeredChapterIds, redraw, start, startTour,
+import {connect, currentChapter, currentStepId, help, isGuiding, isRunning, offered, offeredChapterIds, redraw, start, startTour,
   stop} from "./tour.mjs";
 import {CHAPTER_IDS, STEP_IDS, experiencedProgress, isEstablished, progressDelta} from "./tour-logic.mjs";
 import {registerTips} from "./tips.mjs";
@@ -76,6 +76,8 @@ Hooks.once("init", () => {
     stop,
     /** Is a step on the card now? */
     isRunning,
+    /** Is the tour speaking to this player, or about to? The hook "sephrals-first-table.free" says when it is done. */
+    isGuiding,
     /** The step on the card now, or null. */
     currentStep: currentStepId,
     /** The chapter that is running or was picked last, or an empty string. */
