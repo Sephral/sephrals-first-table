@@ -2,6 +2,7 @@ import {MODULE_ID, TESTED_VERSIONS, openSettings, setting} from "./config.mjs";
 import {registerDebug} from "./debug.mjs";
 import {saveDebugFile} from "./debug-file.mjs";
 import {registerHubModule} from "./hub.mjs";
+import {registerTools} from "./menu.mjs";
 import {sampleWindows} from "./sample-windows.mjs";
 import {applyModuleLanguage} from "./language.mjs";
 import {openOverview, refreshOverview, syncSteps} from "./overview-app.mjs";
@@ -22,6 +23,8 @@ const seen = new Map();
 
 Hooks.once("init", () => {
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  // The help hangs in the bar for players, whose tour points at it
+  registerTools(MODULE_ID, {tools: [{control: TOOL, title: () => game.i18n.localize(game.user.isGM ? "SFT.Tool.menuGm" : "SFT.Tool.menu"), category: "tech", order: 30, pin: "player"}]});
   registerTips(MODULE_ID, [
     {key: "startedForPlayer", text: "SFT.Tips.start", highlight: "[data-action='invite']"},
     {key: "markedExperienced", text: "SFT.Tips.experienced", highlight: "[data-action='experienced']"},

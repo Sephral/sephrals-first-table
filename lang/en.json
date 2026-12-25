@@ -42,7 +42,9 @@
     },
     "Tool": {
       "help": "Guide for new players",
-      "overview": "First Table: players"
+      "overview": "First Table: players",
+      "menu": "Introduction",
+      "menuGm": "New players"
     },
     "card": {
       "label": "Guide for new players",
