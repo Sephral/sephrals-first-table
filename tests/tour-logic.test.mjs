@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {CHAPTERS, CHAPTER_IDS, DRAG_WINDOW, KEY_WINDOW, MAX_OFFERS, SHEET_TABS, STATUS, STEP_DEFS, STEP_IDS, TIP_IDS,
-  appKind, chapterOf, chapterSteps, chapterSummary, chaptersSetting, chatEvents, classifyMove, cleanProgress, completes,
+  appKind, chapterOf, chapterSteps, chapterSummary, chaptersSetting, chatEvents, classifyMove, cleanProgress, completes, defaultPlace,
   controlEvent, counts, currentStep, doKey, doneKey, experiencedProgress, finishProgress, inviteChapter, isEstablished,
   isMeasuring, isOwnPing, laterProgress, markStep, offerKind, offeredChapters, offeredSteps, permissiveContext, planSteps,
-  playerSummary, progressDelta, startProgress, stepEvents, stepsSetting, stopProgress, storedProgress, tipDue,
+  playerSummary, progressDelta, startProgress, stepEvents, stepsSetting, stopProgress, storedProgress, systemKey, tipDue,
   tipShownProgress, wantsEvent} from "../scripts/tour-logic.mjs";
 
 const ALL = permissiveContext("dnd5e");
@@ -327,6 +327,14 @@ test("a step's instruction follows the game system when it has a text", () => {
   assert.equal(doKey("sbMode", "dnd5e", text, 13, "text"), "SFT.STEPS.sbMode.text");
 });
 
+test("any text can have a wording for the game system", () => {
+  const has = key => ["SFT.offer.textDnd5e", "SFT.STEPS.sheet.titleMysystem2"].includes(key);
+  assert.equal(systemKey("SFT.offer.text", "dnd5e", has), "SFT.offer.textDnd5e");
+  assert.equal(systemKey("SFT.offer.text", "pf2e", has), "SFT.offer.text");
+  assert.equal(systemKey("SFT.STEPS.sheet.title", "my-system-2", has), "SFT.STEPS.sheet.titleMysystem2");
+  assert.equal(systemKey("SFT.offer.text", undefined, () => true), "SFT.offer.text");
+});
+
 test("a step without a line of its own gets the general done text", () => {
   assert.equal(doneKey("sheet", key => key === "SFT.STEPS.sheet.done"), "SFT.STEPS.sheet.done");
   assert.equal(doneKey("sbChat", () => false), "SFT.card.doneGeneral");
@@ -478,4 +486,11 @@ test("chapters and tips are counted once", () => {
   assert.equal(progressDelta(finishProgress(a, 2), finishProgress(a, 2)).chapterFinished, 0);
   assert.equal(progressDelta(a, tipShownProgress(a, "combatStart", 4)).tips, 1);
   assert.equal(progressDelta(tipShownProgress(a, "combatStart", 4), tipShownProgress(a, "combatStart", 5)).tips, 0);
+});
+
+test("the card keeps clear of the tool buttons and the list of players", () => {
+  assert.deepEqual(defaultPlace({height: 900}), {left: 84, bottom: 150});
+  assert.deepEqual(defaultPlace({toolsRight: 88, playersTop: 760, cardHeight: 250, height: 900}), {left: 98, bottom: 150});
+  assert.deepEqual(defaultPlace({toolsRight: 120, playersTop: 640, cardHeight: 250, height: 900}), {left: 130, bottom: 270});
+  assert.deepEqual(defaultPlace({toolsRight: 88, playersTop: 300, cardHeight: 400, height: 720}), {left: 98, bottom: 312});
 });

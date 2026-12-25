@@ -307,6 +307,13 @@ export function registerDetection({emit, wanted}) {
     if ( combat.combatants?.get(current?.combatantId)?.isOwner ) state.emit("turn:mine");
   });
 
+  // A game system may bring its own button to end the turn: what counts is that this player moved on from an own turn
+  Hooks.on("updateCombat", (combat, changes, options, userId) => {
+    if ( (userId !== game.user.id) || game.user.isGM || !state.wanted("turnEnd") ) return;
+    if ( !("turn" in changes) && !("round" in changes) ) return;
+    if ( combat.combatants?.get(combat.previous?.combatantId)?.isOwner ) state.emit("turnEnd");
+  });
+
   Hooks.on("renderTokenHUD", hud => {
     if ( hud?.object?.document?.isOwner && state.wanted("hud") ) state.emit("hud");
   });

@@ -3,6 +3,8 @@
  * game.i18n instead of the v14 global _loc.
  */
 
+import {systemKey} from "./tour-logic.mjs";
+
 /** The id of this module. */
 export const MODULE_ID = "sephrals-first-table";
 
@@ -22,13 +24,14 @@ export function setting(key) {
 }
 
 /**
- * Localize a key, with optional data.
+ * Localize a key, with optional data. A text written for the world's game system wins (see systemKey).
  * @param {string} key
  * @param {object} [data]
  * @returns {string}
  */
 export function t(key, data) {
-  return data ? game.i18n.format(key, data) : game.i18n.localize(key);
+  const name = systemKey(key, game.system?.id, k => game.i18n.has(k));
+  return data ? game.i18n.format(name, data) : game.i18n.localize(name);
 }
 
 /**

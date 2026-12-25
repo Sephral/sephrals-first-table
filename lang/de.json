@@ -46,7 +46,7 @@
     },
     "card": {
       "label": "Einführung für neue Spieler",
-      "kicker": "{chapter}, Schritt {n} von {total}",
+      "kicker": "{chapter}, {n} von {total}",
       "pill": "Tour: {done} von {total}",
       "pillShort": "Tour",
       "unfold": "Tourkarte öffnen",

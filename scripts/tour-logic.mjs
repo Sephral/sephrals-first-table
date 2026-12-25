@@ -43,7 +43,7 @@ const CHAPTER_OF = Object.fromEntries(CHAPTERS.flatMap(chapter => chapter.steps.
  */
 export const SHEET_TABS = {
   inventory: ["inventory", "items", "gear", "equipment"],
-  spells: ["spells", "spellcasting", "powers", "grimoire", "magic"],
+  spells: ["spells", "spellcasting", "powers", "grimoire", "magic", "karma"],
   features: ["features", "feats", "edges", "talents", "traits"]
 };
 
@@ -491,6 +491,37 @@ export function wantsEvent(stepId, prefix) {
 }
 
 /**
+ * Where the card floats while the player has not moved it: bottom left, beside the tool buttons and above the list of
+ * players. On a screen too low for both, the top of the card stays visible.
+ * @param {object} around
+ * @param {number} [around.toolsRight]          Right edge of the tool buttons
+ * @param {number|null} [around.playersTop]     Top edge of the list of players, null without one
+ * @param {number} [around.cardHeight]
+ * @param {number} around.height                Height of the window
+ * @returns {{left: number, bottom: number}}    Distances to the left and the bottom edge in pixels
+ */
+export function defaultPlace({toolsRight = 0, playersTop = null, cardHeight = 0, height}) {
+  const left = Math.max(84, Math.round(toolsRight) + 10);
+  const above = (playersTop === null) ? 0 : Math.round(height - playersTop) + 10;
+  const room = Math.max(8, height - cardHeight - 8);
+  return {left, bottom: Math.min(Math.max(150, above), room)};
+}
+
+/**
+ * The language key of a text for the game system when there is one, otherwise the key itself. In a dnd5e world the
+ * suffix is "Dnd5e", as in "doDnd5e". The text may come from any active module or system.
+ * @param {string} key
+ * @param {string} systemId
+ * @param {(key: string) => boolean} has   Whether a key exists
+ * @returns {string}
+ */
+export function systemKey(key, systemId, has) {
+  const cap = String(systemId ?? "").replace(/[^a-z0-9]/gi, "");
+  const system = `${key}${cap.charAt(0).toUpperCase()}${cap.slice(1).toLowerCase()}`;
+  return (cap && has(system)) ? system : key;
+}
+
+/**
  * The language key for a part of a step: a text for the game system when there is one, then one for the Foundry
  * generation (the keys that move a token differ), then the general text.
  * @param {string} stepId
@@ -502,9 +533,8 @@ export function wantsEvent(stepId, prefix) {
  */
 export function doKey(stepId, systemId, has, generation = 0, part = "do") {
   const base = `SFT.STEPS.${stepId}.${part}`;
-  const cap = String(systemId ?? "").replace(/[^a-z0-9]/gi, "");
-  const system = `${base}${cap.charAt(0).toUpperCase()}${cap.slice(1).toLowerCase()}`;
-  if ( cap && has(system) ) return system;
+  const system = systemKey(base, systemId, has);
+  if ( system !== base ) return system;
   const version = `${base}V${generation}`;
   return (generation && has(version)) ? version : base;
 }

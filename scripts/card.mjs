@@ -4,6 +4,7 @@
  */
 
 import {esc, setting, t} from "./config.mjs";
+import {defaultPlace} from "./tour-logic.mjs";
 
 /** The card element, or null while none is shown. */
 let card = null;
@@ -59,6 +60,8 @@ export function shownMode() {
  * @param {boolean} [model.folded]   Show only the pill
  */
 export function showCard(model) {
+  // The tooltip of the button just clicked would lie over the new card
+  if ( current?.mode !== model.mode ) game.tooltip?.deactivate?.();
   current = model;
   if ( !card ) {
     card = document.createElement("aside");
@@ -190,15 +193,30 @@ function applyPlace() {
     card.style.bottom = "auto";
   }
   else {
-    card.style.left = "";
+    const free = defaultPlace(surroundings());
+    card.style.left = `${free.left}px`;
     card.style.top = "";
-    card.style.bottom = "";
+    card.style.bottom = `${free.bottom}px`;
   }
+}
+
+/**
+ * What the card must not cover in its corner: the tool buttons on the left (a second column with many modules) and the
+ * list of players below.
+ * @returns {{toolsRight: number, playersTop: number|null, cardHeight: number, height: number}}
+ */
+function surroundings() {
+  const shown = [...document.querySelectorAll("#scene-controls button")].map(b => b.getBoundingClientRect())
+    .filter(rect => rect.width && rect.height);
+  const players = document.querySelector("#players")?.getBoundingClientRect();
+  return {toolsRight: Math.max(0, ...shown.map(rect => rect.right)), playersTop: players?.height ? players.top : null,
+    cardHeight: card.offsetHeight, height: window.innerHeight};
 }
 
 /** Keep the card inside the window after the window or the card changed size. */
 export function keepOnScreen() {
-  if ( !card || !place ) return;
+  if ( !card ) return;
+  if ( !place ) return applyPlace();
   const rect = card.getBoundingClientRect();
   const x = Math.min(Math.max(0, place.x), Math.max(0, window.innerWidth - rect.width));
   const y = Math.min(Math.max(0, place.y), Math.max(0, window.innerHeight - 40));
@@ -292,16 +310,30 @@ export function rectOfElement(element) {
 }
 
 /**
+ * Does another window lie over the middle of an element, or is it scrolled out of sight? A ring there would point at
+ * something else.
+ * @param {Element} element
+ * @param {{left: number, top: number, width: number, height: number}} rect
+ * @returns {boolean}
+ */
+function isCovered(element, rect) {
+  const hit = document.elementFromPoint(rect.left + (rect.width / 2), rect.top + (rect.height / 2));
+  return !!hit && !element.contains(hit) && !hit.contains(element) && !hit.closest(".sft-card, .sft-ring");
+}
+
+/**
  * The screen rectangle of the first element a selector finds that is shown.
  * @param {string[]} selectors
  * @param {ParentNode} [root=document]
+ * @param {object} [options]
+ * @param {boolean} [options.free=false]   Leave out elements with another window over them
  * @returns {{left: number, top: number, width: number, height: number}|null}
  */
-export function rectOfSelector(selectors, root = document) {
+export function rectOfSelector(selectors, root = document, {free = false} = {}) {
   for ( const selector of selectors ) {
     for ( const element of root.querySelectorAll(selector) ) {
       const rect = rectOfElement(element);
-      if ( rect ) return rect;
+      if ( rect && !(free && isCovered(element, rect)) ) return rect;
     }
   }
   return null;

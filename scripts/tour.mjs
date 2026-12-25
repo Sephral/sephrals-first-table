@@ -201,7 +201,7 @@ const tabRect = name => rectOfSelector([`#sidebar-tabs [data-tab='${name}']`]);
 /** The ring around something in the open sheet, or nothing while the sheet is closed. */
 const inSheet = (...selectors) => {
   const element = sheetElement();
-  return element ? rectOfSelector(selectors, element) : null;
+  return element ? rectOfSelector(selectors, element, {free: true}) : null;
 };
 
 /** Selectors for the tabs of a section of the sheet. */
@@ -249,7 +249,9 @@ const RING = {
   scKeys: orTab("settings", "#settings [data-app='controls']"),
   // Your character sheet
   shOpen: () => rectOfToken(ownTokens()[0]) ?? rectOfSelector(["#sidebar-tabs [data-tab='actors']"]),
-  shTabs: () => inSheet("nav.tabs a[data-tab]", "a[data-action='tab']", "a[data-tab]"),
+  // A tab that is not open yet, because the step asks for another one
+  shTabs: () => inSheet("nav.tabs a[data-tab]:not(.active)", "a[data-action='tab']:not(.active)", "a[data-tab]:not(.active)",
+    "button[data-tab]:not(.active, [aria-selected='true'])"),
   shAbilities: () => inSheet("[data-ability] a[data-action='roll'][data-type='ability']", "[data-ability] a[data-action='roll']"),
   shSkills: () => inSheet("li[data-key] a[data-action='roll'][data-type='skill']", "li[data-key] a[data-action='roll']"),
   shInventory: () => inSheet(...sheetTabSelectors("inventory")),
@@ -284,7 +286,7 @@ const RING = {
   // Useful extras
   exHotbar: () => rectOfSelector(["#hotbar"]),
   exMacro: () => rectOfSelector(["#hotbar"]),
-  exPlayers: () => rectOfSelector(["#players"]),
+  exPlayers: () => rectOfSelector(["#players-active", "#players"]),
   exPause: () => rectOfSelector(["#pause"])
 };
 
@@ -344,10 +346,12 @@ function openControl(name) {
   }
 }
 
-/** Open the character sheet. */
+/** Open the character sheet, or bring the open one to the front. */
 function openSheet() {
-  const actor = myCharacter();
-  if ( actor && !actor.sheet.rendered ) actor.sheet.render({force: true});
+  const sheet = myCharacter()?.sheet;
+  if ( !sheet ) return;
+  if ( !sheet.rendered ) sheet.render({force: true});
+  else (sheet.bringToFront ?? sheet.bringToTop)?.call(sheet);
 }
 
 /**
@@ -851,6 +855,11 @@ function inCombat() {
   return !!game.combat?.started;
 }
 
+/** May this card come up now? In a fight only an invitation to the chapter about fights. */
+function mayOffer(kind) {
+  return !inCombat() || ((kind === "invited") && (inviteChapterOf() === "fight"));
+}
+
 /**
  * Decide what to show now, from the stored progress.
  * @param {object} [options]
@@ -873,11 +882,11 @@ function consider({soon = false} = {}) {
   }
   const show = () => {
     if ( state.step || isShown() ) return;
-    // No new card in the middle of a fight, try again in a minute
-    if ( inCombat() ) return later(show, 60000);
     // What was stored may have changed while the offer waited
     state.progress = progressOf();
     const now = offerKind({progress: state.progress, mode: setting("offer"), isGM: game.user.isGM, invite: inviteOf()});
+    // No other card in the middle of a fight, try again in a minute
+    if ( now && !mayOffer(now) ) return later(show, 60000);
     if ( (now === "offer") || (now === "invited") ) showOffer(now);
   };
   later(show, soon ? 800 : OFFER_DELAY);
@@ -946,6 +955,14 @@ function onStoredChange() {
     state.view = "";
   }
   state.progress = p;
+  // An invitation of the GM takes the place of any other card that is no step (an offer still open, a tip, the menu)
+  const kind = offerKind({progress: p, mode: setting("offer"), isGM: game.user.isGM, invite: inviteOf()});
+  if ( (kind === "invited") && !state.step && isShown() ) {
+    if ( !mayOffer(kind) ) return later(onStoredChange, 60000);
+    clearTimers();
+    hideCard();
+    state.view = "";
+  }
   consider({soon: true});
 }
 
