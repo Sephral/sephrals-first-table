@@ -33,7 +33,7 @@
       },
       "helpButton": {
         "name": "Hilfeknopf",
-        "hint": "Zeigt das kleine Fragezeichen in der Leiste links. Es öffnet die Tour, beim SL die Spielerübersicht."
+        "hint": "Zeigt das kleine Fragezeichen in der Leiste links. Es öffnet die Tour, bei der SL die Spielerübersicht."
       },
       "fightTips": {
         "name": "Kampftipps",
