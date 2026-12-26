@@ -296,6 +296,24 @@ export function tipShownProgress(prev, tip, now) {
 }
 
 /**
+ * The tokens a player may want to target: those of the running fight before the others, foes before those of no side,
+ * the nearest first. Friends come last.
+ * @param {T[]} tokens
+ * @param {(token: T) => {side: number, fights?: boolean, distance?: number}} factsOf   side: -1 hostile, 0 neutral,
+ *   1 friendly, anything else counts as neutral
+ * @returns {T[]}
+ * @template T
+ */
+export function foesFirst(tokens, factsOf) {
+  const rank = token => {
+    const {side, fights = false, distance = 0} = factsOf(token);
+    return [Number(side === 1), Number(!fights), Number(side !== -1), distance];
+  };
+  return tokens.map(token => ({token, rank: rank(token)}))
+    .sort((a, b) => a.rank.map((value, i) => value - b.rank[i]).find(Boolean) ?? 0).map(({token}) => token);
+}
+
+/**
  * What to show a player now.
  * @param {object} context
  * @param {*} context.progress     The stored progress

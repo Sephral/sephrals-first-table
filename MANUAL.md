@@ -138,7 +138,7 @@ The tip goes away by itself after 25 seconds. GMs never see tips.
 * Drag the card by its top line to move it. The place is remembered on this device.
 * When a window opens where the card is, the card moves to the nearest free place next to it and returns when the window is closed. Without room it shrinks to the pill, a click on the pill opens the card over the window. A new step always opens in full, and a card you drag over a window stays there.
 * The gear opens the module settings.
-* The card never appears by itself in the middle of a fight, except for the tip. A player who left a chapter half way finds it where they left off after a reload, folded to the pill while a fight is running (not in the fight chapter).
+* The card never appears by itself in the middle of a fight, except for the tip. An offer that nobody has answered yet goes away when a fight begins and comes back when it is over. A player who left a chapter half way finds it where they left off after a reload, folded to the pill while a fight is running (not in the fight chapter).
 
 ### Picking and replaying chapters
 
@@ -235,6 +235,10 @@ The first button in the module settings, *Sephral’s Modules* (GMs only), opens
 | `saveDebugFile()` | GM. Saves the debug file. |
 
 The module stores the progress of each player with that player's user. Nothing is stored in actors, scenes, journals or the chat. The chapters and steps the GM turned off are world settings.
+
+### Pointing the ring at other buttons
+
+A game system or a module with controls of its own can mark them for a step: an element with `data-sft-step` and the ids of one or more steps, for example `<button data-sft-step="fiEnd">`. While such an element is on the screen, the ring goes around it and not around Foundry's own button. Of marked elements inside each other the inner one counts.
 
 ## Limits
 

@@ -5,12 +5,12 @@
  */
 
 import {MODULE_ID, setting, t} from "./config.mjs";
-import {announceFree, currentPlace, hideCard, hideRing, isShown, keepOnScreen, onAction, rectOfElement, rectOfSelector, rectOfToken,
-  roomSoon, setPlace, shownMode, showCard, showRing} from "./card.mjs";
+import {isOpenMap, announceFree, currentPlace, hideCard, hideRing, isShown, keepOnScreen, onAction, rectOfElement, rectOfMark, rectOfSelector,
+  rectOfToken, roomSoon, setPlace, shownMode, showCard, showRing} from "./card.mjs";
 import {eventOf, listenFor, registerDetection} from "./detect.mjs";
 import {inviteChapterOf, inviteOf, progressOf, saveProgress, touchesFlags} from "./progress.mjs";
 import {CHAPTERS, CHAPTER_IDS, SHEET_TABS, STATUS, STEP_DEFS, chapterSummary, completes, counts, currentStep, doKey, doneKey,
-  experiencedProgress, finishProgress, laterProgress, markStep, offerKind, offeredChapters, offeredSteps, permissiveContext,
+  experiencedProgress, finishProgress, foesFirst, laterProgress, markStep, offerKind, offeredChapters, offeredSteps, permissiveContext,
   planSteps, startProgress, stopProgress, tipDue, tipShownProgress, wantsEvent} from "./tour-logic.mjs";
 import {trace} from "./trace.mjs";
 
@@ -93,11 +93,22 @@ function ownTokens() {
   return mine.sort((a, b) => Number(b.actor?.id === character?.id) - Number(a.actor?.id === character?.id));
 }
 
-/** Another token the player can see and could target. */
+/** The other tokens the player can see and could target, foes of the fight first. */
 function otherTokens() {
   if ( !canvas?.ready ) return [];
-  const mine = new Set(ownTokens().map(token => token.id));
-  return canvas.tokens.placeables.filter(token => token.visible && !mine.has(token.id));
+  const own = ownTokens();
+  const mine = new Set(own.map(token => token.id));
+  const fighting = new Set(game.combat?.combatants.map(combatant => combatant.tokenId));
+  return foesFirst(canvas.tokens.placeables.filter(token => token.visible && !mine.has(token.id)), token => ({
+    side: token.document.disposition, fights: fighting.has(token.id),
+    distance: own.length ? Math.hypot(token.center.x - own[0].center.x, token.center.y - own[0].center.y) : 0
+  }));
+}
+
+/** The ring around the first of these tokens that can be clicked, or at least is on the screen. */
+function rectOfTokens(tokens) {
+  const rects = tokens.map(rectOfToken).filter(Boolean);
+  return rects.find(isOpenMap) ?? rects[0] ?? null;
 }
 
 /** The element of the player's open character sheet, or null. */
@@ -209,6 +220,10 @@ const inSheet = (...selectors) => {
 /** Selectors for the tabs of a section of the sheet. */
 const sheetTabSelectors = slot => SHEET_TABS[slot].flatMap(name => [`a[data-tab='${name}']`, `button[data-tab='${name}']`]);
 
+/** Selectors for something in the inventory of the sheet, not in the buttons that open it. */
+const inInventory = (...selectors) => selectors.flatMap(selector =>
+  SHEET_TABS.inventory.map(name => `[data-tab='${name}']:not(a, button) ${selector}`));
+
 /** What is shown for a part of the interface, or the tab it lives in while that tab is closed. */
 const orTab = (tab, ...selectors) => () => rectOfSelector(selectors) ?? tabRect(tab);
 
@@ -217,7 +232,7 @@ const RING = {
   sheet: () => rectOfToken(ownTokens()[0]) ?? rectOfSelector(["#sidebar-tabs [data-tab='actors']"]),
   moveKeys: () => rectOfToken(ownTokens()[0]),
   moveDrag: () => rectOfToken(ownTokens()[0]),
-  target: () => rectOfToken(otherTokens()[0]),
+  target: () => rectOfTokens(otherTokens()),
   measure: () => rectOfSelector(["#scene-controls [data-tool='ruler']"]) ?? rectOfSelector(["#scene-controls [data-control='tokens']"]),
   chat: () => rectOfSelector(["#chat-message", "#chat-form", "#chat"]),
   whisper: () => rectOfSelector(["#chat-message", "#chat-form", "#chat"]),
@@ -259,8 +274,10 @@ const RING = {
   shInventory: () => inSheet(...sheetTabSelectors("inventory")),
   shSpells: () => inSheet(...sheetTabSelectors("spells")),
   shFeatures: () => inSheet(...sheetTabSelectors("features")),
-  shItem: () => inSheet("[data-item-id] a[data-action='edit']", "[data-item-id] .item-name", "[data-item-id]")
-    ?? inSheet(...sheetTabSelectors("inventory")),
+  // An item of the open inventory. Closed, its tab comes first: other parts of a sheet list items as well.
+  shItem: () => inSheet(...inInventory("[data-item-id] a[data-action='edit']", "[data-item-id] .item-name", "[data-item-id]"))
+    ?? inSheet(...sheetTabSelectors("inventory"))
+    ?? inSheet("[data-item-id] a[data-action='edit']", "[data-item-id] .item-name", "[data-item-id]"),
   shRest: () => inSheet("button[data-action='rest']", "[data-action='rest']"),
   // Chat and dice
   cdRoll: () => rectOfSelector(["#chat-message", "#chat-form", "#chat"]),
@@ -281,7 +298,7 @@ const RING = {
   fiInitiative: orTab("combat", "#combat .combatant [data-action='rollInitiative']", "#combat .combat-tracker"),
   fiTurn: orTab("combat", "#combat .combatant.active", "#combat .combat-tracker"),
   fiEnd: orTab("combat", "#combat [data-action='nextTurn']"),
-  fiTarget: () => rectOfToken(otherTokens()[0]),
+  fiTarget: () => rectOfTokens(otherTokens()),
   fiHud: () => rectOfToken(ownTokens()[0]),
   fiConditions: () => rectOfSelector(["#token-hud [data-palette='effects']"]) ?? rectOfToken(ownTokens()[0]),
   fiElevation: () => rectOfSelector(["#token-hud input[name='elevation']"]) ?? rectOfToken(ownTokens()[0]),
@@ -369,7 +386,7 @@ function showStep(id, {prepare = true} = {}) {
   }
   const delay = (prepare && (PREPARE[id] || STEP_DEFS[id].needs.includes("sheetOpen"))) ? 450 : 0;
   const draw = () => {
-    if ( state.step === id ) showRing(RING[id] ?? (() => null));
+    if ( state.step === id ) showRing(() => rectOfMark(id) ?? RING[id]?.() ?? null);
   };
   if ( delay ) later(draw, delay);
   else draw();
@@ -870,7 +887,25 @@ function onCardAction(action, event) {
 
 /** Is a combat running? The tour stays out of the way then, except for the chapter about fights. */
 function inCombat() {
-  return !!game.combat?.started;
+  return !!game.combat?.started || !!game.combats?.some(combat => combat.started && combat.combatants.some(c => c.isOwner));
+}
+
+/** A fight begins: the card that offers the tour goes away and comes back when the fight is over. */
+function clearForFight() {
+  if ( !["offer", "invited"].includes(state.view) || !isShown() || mayOffer(state.view) ) return;
+  clearTimers();
+  hideCard();
+  state.view = "";
+  announceFree();
+  trace.add("offerWaits", {});
+  consider({soon: true});
+}
+
+/** The fight is over: what waited for its end comes up, after the tip on the screen. */
+function offerAfterFight() {
+  if ( state.step || inCombat() ) return;
+  if ( isShown() && (state.view === "tip") ) setTimeout(offerAfterFight, 5000);
+  else consider({soon: true});
 }
 
 /** May this card come up now? In a fight only an invitation to the chapter about fights. */
@@ -953,10 +988,12 @@ export function startTour() {
   // Tips at the right moment of a fight
   // The hook "combatStart" runs only at the GM who starts the fight, every client sees the update of the round
   Hooks.on("updateCombat", (combat, changes) => {
+    if ( "round" in changes ) clearForFight();
     if ( (changes.round === 1) && combat.started && combat.combatants?.some(c => c.isOwner) ) {
       setTimeout(() => maybeTip("combatStart"), 800);
     }
   });
+  Hooks.on("deleteCombat", () => setTimeout(offerAfterFight, 1500));
   Hooks.on("combatTurnChange", (combat, prior, current) => {
     if ( combat.combatants?.get(current?.combatantId)?.isOwner ) setTimeout(() => maybeTip("myTurn"), 800);
   });

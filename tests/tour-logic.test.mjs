@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {CHAPTERS, CHAPTER_IDS, DRAG_WINDOW, KEY_WINDOW, MAX_OFFERS, SHEET_TABS, STATUS, STEP_DEFS, STEP_IDS, TIP_IDS,
   appKind, chapterOf, chapterSteps, chapterSummary, chaptersSetting, chatEvents, classifyMove, cleanProgress, completes, defaultPlace, freePlace, overlap,
-  controlEvent, counts, currentStep, doKey, doneKey, experiencedProgress, finishProgress, inviteChapter, isEstablished,
+  controlEvent, counts, currentStep, doKey, doneKey, experiencedProgress, finishProgress, foesFirst, inviteChapter, isEstablished,
   isMeasuring, isOwnPing, laterProgress, markStep, offerKind, offeredChapters, offeredSteps, permissiveContext, planSteps,
   playerSummary, progressDelta, startProgress, stepEvents, stepsSetting, stopProgress, storedProgress, systemKey, tipDue,
   tipShownProgress, wantsEvent} from "../scripts/tour-logic.mjs";
@@ -516,4 +516,17 @@ test("two rectangles that only touch do not overlap", () => {
   const a = {left: 0, top: 0, right: 10, bottom: 10};
   assert.equal(overlap(a, {left: 10, top: 0, right: 20, bottom: 10}), false);
   assert.equal(overlap(a, {left: 9, top: 9, right: 20, bottom: 20}), true);
+});
+
+test("the ring for a target goes to a foe first, an ally only when nobody else is there", () => {
+  const tokens = [["ally", 1], ["guest", 0], ["wolf", -1], ["spy", -2], ["bear", -1]].map(([id, side]) => ({id, side}));
+  assert.deepEqual(foesFirst(tokens, token => token).map(token => token.id), ["wolf", "bear", "guest", "spy", "ally"]);
+  assert.deepEqual(foesFirst([{id: "ally", side: 1}], token => token).map(token => token.id), ["ally"]);
+});
+
+test("whoever fights comes before a foe that stands by, the nearest first, a friend stays last", () => {
+  const tokens = [{id: "ally", side: 1, fights: true, distance: 1}, {id: "far wolf", side: -1, distance: 900},
+    {id: "wolf", side: -1, distance: 300}, {id: "bandit", side: 0, fights: true, distance: 500},
+    {id: "ogre", side: -1, fights: true, distance: 700}, {id: "orc", side: -1, fights: true, distance: 400}];
+  assert.deepEqual(foesFirst(tokens, token => token).map(token => token.id), ["orc", "ogre", "bandit", "wolf", "far wolf", "ally"]);
 });

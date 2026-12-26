@@ -478,6 +478,21 @@ export function rectOfSelector(selectors, root = document, {free = false} = {}) 
 }
 
 /**
+ * The part of the interface a game system or another module has marked for a step (data-sft-step="fiEnd fiTurn"), or
+ * null. Of marks inside each other the inner one says more: the button, not the box around it.
+ * @param {string} step   The id of a step
+ * @returns {{left: number, top: number, width: number, height: number}|null}
+ */
+export function rectOfMark(step) {
+  const found = [];
+  for ( const element of document.querySelectorAll(`[data-sft-step~="${step}"]`) ) {
+    const rect = rectOfElement(element);
+    if ( rect && !isCovered(element, rect) ) found.push({element, rect});
+  }
+  return found.find(({element}) => !found.some(other => (other.element !== element) && element.contains(other.element)))?.rect ?? null;
+}
+
+/**
  * The screen rectangle of a token on the canvas.
  * @param {Token|null} token
  * @returns {{left: number, top: number, width: number, height: number}|null}
@@ -492,5 +507,16 @@ export function rectOfToken(token) {
   if ( view && ((rect.left + rect.width < view.left) || (rect.top + rect.height < view.top) || (rect.left > view.right)
     || (rect.top > view.bottom)) ) return null;
   return rect;
+}
+
+/**
+ * Is the middle of this rectangle the open map, with no window, sidebar or toolbar over it?
+ * @param {{left: number, top: number, width: number, height: number}} rect
+ * @returns {boolean}
+ */
+export function isOpenMap(rect) {
+  const x = rect.left + (rect.width / 2);
+  const y = rect.top + (rect.height / 2);
+  return !!document.elementsFromPoint(x, y).find(element => !element.closest(".sft-card, .sft-ring"))?.matches("canvas");
 }
 
